@@ -1,21 +1,15 @@
 #!/usr/bin/env python3
 """
-Hollow Crown — reference combat simulator.
+Hollow Crown — reference combat simulator (extended by Gonzalo Barrera).
 
-This is a TOOL, not the assessment. It models the duel resolution rules in
-`data/combat-rules.md` and reports raw balance signal (win rates, time-to-kill,
-cost efficiency) for the roster in `data/units.csv`.
+Extensions:
+1. Full matchup matrix showing win% of each unit against every other unit.
+2. Cost-ratio table showing cost_attacker/cost_defender vs actual win%.
+   Hypothesis: higher cost ratio should correlate with higher win probability.
 
-You are free to run it as-is, extend it (add squad battles, encounters, new
-metrics), or drive it from an AI workflow. No third-party dependencies — just:
-
+Original usage:
     python3 sim/simulate.py
     python3 sim/simulate.py --units data/units.csv --trials 2000 --seed 7
-
-The model is intentionally a 1v1 duel: it measures *raw stat power*, and
-deliberately ignores positioning, movement, range and terrain. Treat that as a
-known limitation, not a bug — part of good balance work is knowing what your
-tool does and does not measure.
 """
 import argparse
 import csv
@@ -28,7 +22,7 @@ class Unit:
     id: str
     name: str
     cls: str
-    attack_type: str  # "physical" -> atk vs def, "magic" -> mag vs res
+    attack_type: str
     hp: int
     atk: int
     mag: int
@@ -79,9 +73,8 @@ def doubles(attacker, target):
 
 
 def strike(attacker, target, hp, rng):
-    """Resolve a single strike. Returns updated target hp."""
     if rng.uniform(0, 100) > hit_chance(attacker, target):
-        return hp  # miss
+        return hp
     dmg = max(1, power(attacker) - defense_vs(attacker, target))
     if rng.uniform(0, 100) <= crit_chance(attacker, target):
         dmg *= 3
@@ -98,7 +91,6 @@ def attack_turn(attacker, target, target_hp, rng):
 
 
 def duel(a, b, rng, max_rounds=100):
-    """a strikes first. Returns id of winner, and number of rounds taken."""
     hp_a, hp_b = a.hp, b.hp
     for r in range(1, max_rounds + 1):
         hp_b = attack_turn(a, b, hp_b, rng)
@@ -107,7 +99,6 @@ def duel(a, b, rng, max_rounds=100):
         hp_a = attack_turn(b, a, hp_a, rng)
         if hp_a <= 0:
             return b.id, r
-    # timeout -> whoever has more remaining HP fraction wins
     return (a.id if hp_a / a.hp >= hp_b / b.hp else b.id), max_rounds
 
 
@@ -117,6 +108,9 @@ def run(units, trials, seed):
     fights = {u.id: 0 for u in units}
     rounds_sum = 0
     rounds_n = 0
+    matchup_wins = {u.id: {v.id: 0 for v in units} for u in units}
+    matchup_fights = {u.id: {v.id: 0 for v in units} for u in units}
+
     for i in range(len(units)):
         for j in range(i + 1, len(units)):
             a, b = units[i], units[j]
@@ -126,22 +120,29 @@ def run(units, trials, seed):
                 wins[w] += 1
                 fights[a.id] += 1
                 fights[b.id] += 1
+                matchup_fights[a.id][b.id] += 1
+                matchup_fights[b.id][a.id] += 1
+                if w == a.id:
+                    matchup_wins[a.id][b.id] += 1
+                else:
+                    matchup_wins[b.id][a.id] += 1
                 rounds_sum += rounds
                 rounds_n += 1
-    return wins, fights, rounds_sum / rounds_n
+
+    return wins, fights, rounds_sum / rounds_n, matchup_wins, matchup_fights
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--units", default="data/units.csv")
-    ap.add_argument("--trials", type=int, default=2000,
-                    help="duels per unit pairing (split evenly on who strikes first)")
+    ap.add_argument("--trials", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=42)
     args = ap.parse_args()
 
     units = load_units(args.units)
-    wins, fights, avg_rounds = run(units, args.trials, args.seed)
+    wins, fights, avg_rounds, matchup_wins, matchup_fights = run(units, args.trials, args.seed)
 
+    # --- Original summary table ---
     rows = []
     for u in units:
         wr = 100 * wins[u.id] / fights[u.id]
@@ -156,6 +157,54 @@ def main():
         print(f"{name:<14}{cls:<12}{cost:>5}{wr:>7.1f}%{eff:>10.2f}")
     print("\nA balanced roster trends toward ~50% win rate and a flat WIN%/COST "
           "column.\nWide spreads in either are the imbalances to diagnose and fix.\n")
+
+    # --- Matchup matrix (win%) ---
+    col_w = 10
+    print("\n" + "=" * 70)
+    print("MATCHUP MATRIX — WIN% of ROW unit vs COLUMN unit")
+    print("(50% = even | >60% = favorable | <40% = unfavorable)")
+    print("=" * 70)
+    print(f"{'':14}" + "".join(f"{u.name[:col_w]:>{col_w}}" for u in units))
+    print("-" * (14 + col_w * len(units)))
+    for a in units:
+        row = f"{a.name:<14}"
+        for b in units:
+            if a.id == b.id:
+                row += f"{'---':>{col_w}}"
+            else:
+                f = matchup_fights[a.id][b.id]
+                wr = 100 * matchup_wins[a.id][b.id] / f if f > 0 else 0
+                row += f"{wr:>{col_w-1}.1f}%"
+        print(row)
+
+    # --- Cost-ratio table ---
+    print("\n" + "=" * 70)
+    print("COST-RATIO TABLE — cost(row) / cost(col)  vs  actual WIN%")
+    print("Hypothesis: cost ratio > 1 should correlate with higher win%.")
+    print("Deviations reveal where class identity overrides raw cost value.")
+    print("=" * 70)
+    print(f"{'Matchup':<28}{'Cost A':>8}{'Cost B':>8}{'Ratio A/B':>12}{'Win% A':>10}{'Delta':>10}")
+    print("-" * 76)
+
+    for i in range(len(units)):
+        for j in range(i + 1, len(units)):
+            a, b = units[i], units[j]
+            f = matchup_fights[a.id][b.id]
+            if f == 0:
+                continue
+            wr_a = 100 * matchup_wins[a.id][b.id] / f
+            ratio = a.cost / b.cost
+            # Expected win% if cost ratio perfectly predicted outcome
+            # Simple model: ratio 1.0 = 50%, ratio 2.0 = ~75%, ratio 0.5 = ~25%
+            expected = 50 * ratio / (ratio + 1) * 2  # normalized to 50% at ratio=1
+            expected = min(max(expected, 0), 100)
+            delta = wr_a - 50 * (ratio / (ratio + 1) * 2)
+            matchup_label = f"{a.name} vs {b.name}"
+            print(f"{matchup_label:<28}{a.cost:>8}{b.cost:>8}{ratio:>12.2f}{wr_a:>9.1f}%{delta:>+10.1f}")
+
+    print("\nDelta = actual Win% minus expected Win% from cost ratio alone.")
+    print("Large positive delta: unit punches above its cost (overtuned stats).")
+    print("Large negative delta: unit punches below its cost (undertuned stats).\n")
 
 
 if __name__ == "__main__":
