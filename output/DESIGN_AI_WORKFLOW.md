@@ -105,6 +105,19 @@ To keep outputs both auditable and easy to consume, the final workflow exports t
 
 This split avoids forcing visual-only review in GitHub while still preserving a professional visual handoff.
 
+### How to access Canvas mode
+
+1. Open this workspace in Cursor.
+2. Open the project canvas file named `hollow-crown-balance-lab.canvas.tsx` from your workspace Canvas list.
+3. Use Cursor's "Open Canvas" action (or click the canvas preview/open control in the editor) to run it beside chat.
+4. In the Canvas UI:
+   - Use window tabs to navigate (`Base Data`, `Change Data + Impact`, `Simulator + Overview + Export`).
+   - Go to Window 3 for `RPG Squad Synergy Advisor`.
+   - Use export buttons for `.md` summary and `.html -> PDF` visual report.
+
+If Canvas is not visible, reload the workspace and reopen the `.canvas.tsx` file from Cursor's Canvas panel.  
+If reviewers are not using Cursor, they can still review the exported `.md` and `.html -> PDF` artifacts.
+
 ## Why Canvas improved the design process
 
 Cursor Canvas was central because it made balancing not only faster, but understandable:
