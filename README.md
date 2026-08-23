@@ -26,9 +26,26 @@ And a tool in `/sim/`:
 - `simulate.py` — a **reference combat simulator** (pure Python, no dependencies) that runs the duel rules and reports win rates and cost efficiency. **This is given to you so you don't have to build a combat engine.** Run it, extend it, or drive it from an AI workflow — your call.
 
 ```bash
-python3 sim/simulate.py                 # baseline, see the imbalance
-python3 sim/simulate.py --trials 5000 --seed 7
+python3 sim/simulate.py                          # baseline — win rates and cost efficiency
+python3 sim/simulate.py --trials 5000 --seed 7  # more trials, different seed
+python3 sim/simulate.py --matrix                 # add matchup matrix (who beats whom)
+python3 sim/simulate.py --robustness             # run 8 seeds, report variance per unit
+python3 sim/simulate.py --robustness --trials 5000 --seeds 1 7 42 99 256 999 1337 9999
 ```
+
+**Flags reference:**
+
+| Flag | Default | Description |
+|---|---|---|
+| `--units` | `data/units.csv` | Path to the roster CSV |
+| `--trials` | `2000` | Duels per unit pairing |
+| `--seed` | `42` | Random seed (fixed = reproducible results) |
+| `--matrix` | off | Print matchup matrix showing WIN% for every head-to-head |
+| `--robustness` | off | Run across multiple seeds and report min/max/range per unit. Use to verify the balance holds regardless of randomness |
+| `--seeds` | `7 42 99 123 256 512 1337 9999` | Seeds used by `--robustness` |
+
+> A **robust** roster shows <5pt range per unit across seeds and <12pt average spread.
+> Wide variance means the balance depends on luck, not stats.
 
 > This is a **design** assessment, not an engineering one. You will *not* be graded
 > on building a simulator. You'll be graded on your balancing judgment, your method,

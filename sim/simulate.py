@@ -115,6 +115,7 @@ def run(units, trials, seed):
     rng = random.Random(seed)
     wins = {u.id: 0 for u in units}
     fights = {u.id: 0 for u in units}
+    matchup = {u.id: {v.id: 0 for v in units} for u in units}
     rounds_sum = 0
     rounds_n = 0
     for i in range(len(units)):
@@ -126,9 +127,72 @@ def run(units, trials, seed):
                 wins[w] += 1
                 fights[a.id] += 1
                 fights[b.id] += 1
+                matchup[w][a.id if w == b.id else b.id] += 1
                 rounds_sum += rounds
                 rounds_n += 1
-    return wins, fights, rounds_sum / rounds_n
+    return wins, fights, matchup, rounds_sum / rounds_n
+
+
+def print_matrix(units, matchup, trials):
+    names = [u.name[:6] for u in units]
+    col_w = 8
+    header = f"{'':14}" + "".join(f"{n:>{col_w}}" for n in names)
+    print(header)
+    print("-" * len(header))
+    for a in units:
+        row = f"{a.name:<14}"
+        for b in units:
+            if a.id == b.id:
+                row += f"{'---':>{col_w}}"
+            else:
+                w = matchup[a.id][b.id]
+                total = matchup[a.id][b.id] + matchup[b.id][a.id]
+                pct = 100 * w / total if total else 0
+                row += f"{pct:>{col_w-1}.0f}%"
+        print(row)
+    print(f"\nCeldas = WIN% de la fila contra la columna. >60% = ventaja clara.\n")
+
+
+def run_robustness(units, trials, seeds):
+    """Run the sim across multiple seeds and report variance per unit."""
+    all_results = {}
+    for seed in seeds:
+        wins, fights, _, _ = run(units, trials, seed)
+        for u in units:
+            wr = 100 * wins[u.id] / fights[u.id]
+            all_results.setdefault(u.id, []).append((seed, wr))
+
+    seeds_str = "  ".join(f"s{s:>4}" for s in seeds)
+    print(f"\nHollow Crown — robustness test  ({len(seeds)} seeds, trials/pair={trials})\n")
+    print(f"{'UNIT':<14}  {seeds_str}  {'AVG':>6}  {'MIN':>6}  {'MAX':>6}  {'RANGE':>6}")
+    print("-" * (14 + 2 + len(seeds) * 7 + 30))
+
+    spreads = []
+    for u in units:
+        results = all_results[u.id]
+        wrs = [wr for _, wr in results]
+        avg = sum(wrs) / len(wrs)
+        lo, hi = min(wrs), max(wrs)
+        rng = hi - lo
+        vals_str = "  ".join(f"{wr:>5.1f}%" for _, wr in results)
+        print(f"{u.name:<14}  {vals_str}  {avg:>5.1f}%  {lo:>5.1f}%  {hi:>5.1f}%  {rng:>5.1f}pt")
+
+    # Per-seed spread row
+    print("-" * (14 + 2 + len(seeds) * 7 + 30))
+    spread_vals = []
+    for i, seed in enumerate(seeds):
+        seed_wrs = [all_results[u.id][i][1] for u in units]
+        spread_vals.append(max(seed_wrs) - min(seed_wrs))
+    spreads_str = "  ".join(f"{s:>5.1f}p" for s in spread_vals)
+    avg_spread = sum(spread_vals) / len(spread_vals)
+    print(f"{'Spread':<14}  {spreads_str}  {avg_spread:>5.1f}p")
+
+    max_range = max(max(all_results[u.id], key=lambda x: x[1])[1] -
+                    min(all_results[u.id], key=lambda x: x[1])[1]
+                    for u in units)
+    verdict = "ROBUST" if max_range < 12 and avg_spread < 15 else "HIGH VARIANCE"
+    print(f"\nVerdict: {verdict}  |  Max unit range: {max_range:.1f}pt  |  Avg spread: {avg_spread:.1f}pt")
+    print("A robust roster shows <5pt range per unit and <12pt avg spread across seeds.\n")
 
 
 def main():
@@ -137,10 +201,22 @@ def main():
     ap.add_argument("--trials", type=int, default=2000,
                     help="duels per unit pairing (split evenly on who strikes first)")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--matrix", action="store_true",
+                    help="print matchup matrix (who beats whom)")
+    ap.add_argument("--robustness", action="store_true",
+                    help="run across 8 seeds and report variance per unit")
+    ap.add_argument("--seeds", type=int, nargs="+",
+                    default=[7, 42, 99, 123, 256, 512, 1337, 9999],
+                    help="seeds to use with --robustness")
     args = ap.parse_args()
 
     units = load_units(args.units)
-    wins, fights, avg_rounds = run(units, args.trials, args.seed)
+
+    if args.robustness:
+        run_robustness(units, args.trials, args.seeds)
+        return
+
+    wins, fights, matchup, avg_rounds = run(units, args.trials, args.seed)
 
     rows = []
     for u in units:
@@ -156,6 +232,10 @@ def main():
         print(f"{name:<14}{cls:<12}{cost:>5}{wr:>7.1f}%{eff:>10.2f}")
     print("\nA balanced roster trends toward ~50% win rate and a flat WIN%/COST "
           "column.\nWide spreads in either are the imbalances to diagnose and fix.\n")
+
+    if args.matrix:
+        print("\n--- MATCHUP MATRIX (WIN% fila vs columna) ---\n")
+        print_matrix(units, matchup, args.trials)
 
 
 if __name__ == "__main__":
