@@ -1,0 +1,26 @@
+
+Hollow Crown — duel balance  (trials/pair=5000, seed=7)
+Avg duel length: 3.7 rounds
+
+UNIT          CLASS        COST    WIN%  WIN%/COST
+--------------------------------------------------
+Ser Halden    Knight          6   78.4%     13.07
+Rookwood      Myrmidon        7   65.3%      9.33
+Wisp          Cleric          4   51.2%     12.79
+Brennan       Soldier         5   46.6%      9.32
+Sable         Archer          5   35.0%      7.00
+Pyraxis       Battlemage      9   23.5%      2.61
+
+A balanced roster trends toward ~50% win rate and a flat WIN%/COST column.
+Wide spreads in either are the imbalances to diagnose and fix.
+
+             Ser Halden   Rookwood    Brennan      Sable       Wisp    Pyraxis
+Ser Halden           --        99%       100%       100%        14%        79%
+Rookwood             1%         --        71%        91%        76%        88%
+Brennan              0%        29%         --        80%        61%        63%
+Sable                0%         9%        20%         --        71%        75%
+Wisp                86%        24%        39%        29%         --        78%
+Pyraxis             21%        12%        37%        25%        22%         --
+
+(row vs column: row unit's win%% in that matchup)
+

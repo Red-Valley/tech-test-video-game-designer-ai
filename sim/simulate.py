@@ -115,20 +115,24 @@ def run(units, trials, seed):
     rng = random.Random(seed)
     wins = {u.id: 0 for u in units}
     fights = {u.id: 0 for u in units}
+    matchup_wins = {}  # (a.id, b.id) -> a's wins vs b, for every ordered pair
     rounds_sum = 0
     rounds_n = 0
     for i in range(len(units)):
         for j in range(i + 1, len(units)):
             a, b = units[i], units[j]
+            matchup_wins[(a.id, b.id)] = 0
+            matchup_wins[(b.id, a.id)] = 0
             for t in range(trials):
                 first, second = (a, b) if t % 2 == 0 else (b, a)
                 w, rounds = duel(first, second, rng)
                 wins[w] += 1
                 fights[a.id] += 1
                 fights[b.id] += 1
+                matchup_wins[(w, a.id if w == b.id else b.id)] += 1
                 rounds_sum += rounds
                 rounds_n += 1
-    return wins, fights, rounds_sum / rounds_n
+    return wins, fights, rounds_sum / rounds_n, matchup_wins
 
 
 def main():
@@ -137,10 +141,12 @@ def main():
     ap.add_argument("--trials", type=int, default=2000,
                     help="duels per unit pairing (split evenly on who strikes first)")
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--matrix", action="store_true",
+                    help="print a pairwise win%% matchup matrix")
     args = ap.parse_args()
 
     units = load_units(args.units)
-    wins, fights, avg_rounds = run(units, args.trials, args.seed)
+    wins, fights, avg_rounds, matchup_wins = run(units, args.trials, args.seed)
 
     rows = []
     for u in units:
@@ -156,6 +162,22 @@ def main():
         print(f"{name:<14}{cls:<12}{cost:>5}{wr:>7.1f}%{eff:>10.2f}")
     print("\nA balanced roster trends toward ~50% win rate and a flat WIN%/COST "
           "column.\nWide spreads in either are the imbalances to diagnose and fix.\n")
+
+    if args.matrix:
+        ids = [u.id for u in units]
+        names = {u.id: u.name for u in units}
+        print(f"{'':<12}" + "".join(f"{names[j][:10]:>11}" for j in ids))
+        for i in ids:
+            row = []
+            for j in ids:
+                if i == j:
+                    row.append(f"{'--':>11}")
+                    continue
+                total = matchup_wins[(i, j)] + matchup_wins[(j, i)]
+                wr = 100 * matchup_wins[(i, j)] / total if total else 0
+                row.append(f"{wr:>10.0f}%")
+            print(f"{names[i][:11]:<12}" + "".join(row))
+        print("\n(row vs column: row unit's win%% in that matchup)\n")
 
 
 if __name__ == "__main__":

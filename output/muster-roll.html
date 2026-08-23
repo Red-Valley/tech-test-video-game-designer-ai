@@ -1,0 +1,825 @@
+<title>Muster Roll</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Public+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #EFF1F5;
+    --surface: #FFFFFF;
+    --surface-2: #E5E8EE;
+    --ink: #1A1F29;
+    --ink-muted: #5B6473;
+    --ink-faint: #8991A0;
+    --line: #D6DAE2;
+    --accent: #96702B;
+    --accent-rgb: 150, 112, 43;
+    --accent-ink: #6E5220;
+    --steel: #3E6690;
+    --steel-rgb: 62, 102, 144;
+    --focus: #2F6FB0;
+    --pos: #3F8859;
+    --pos-rgb: 63, 136, 89;
+    --warn: #B98A2E;
+    --warn-rgb: 185, 138, 46;
+    --neg: #B5503B;
+    --neg-rgb: 181, 80, 59;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #12161D;
+      --surface: #1B212B;
+      --surface-2: #232B37;
+      --ink: #E7E9EE;
+      --ink-muted: #99A2B2;
+      --ink-faint: #6B7383;
+      --line: #2C3442;
+      --accent: #D8AC5E;
+      --accent-rgb: 216, 172, 94;
+      --accent-ink: #F0D19B;
+      --steel: #7FAAD1;
+      --steel-rgb: 127, 170, 209;
+      --focus: #7FAAD1;
+      --pos: #6FCF97;
+      --pos-rgb: 111, 207, 151;
+      --warn: #E3C15E;
+      --warn-rgb: 227, 193, 94;
+      --neg: #E2876F;
+      --neg-rgb: 226, 135, 111;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #12161D;
+    --surface: #1B212B;
+    --surface-2: #232B37;
+    --ink: #E7E9EE;
+    --ink-muted: #99A2B2;
+    --ink-faint: #6B7383;
+    --line: #2C3442;
+    --accent: #D8AC5E;
+    --accent-rgb: 216, 172, 94;
+    --accent-ink: #F0D19B;
+    --steel: #7FAAD1;
+    --steel-rgb: 127, 170, 209;
+    --focus: #7FAAD1;
+    --pos: #6FCF97;
+    --pos-rgb: 111, 207, 151;
+    --warn: #E3C15E;
+    --warn-rgb: 227, 193, 94;
+    --neg: #E2876F;
+    --neg-rgb: 226, 135, 111;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: 2.75rem 1.75rem 3.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-ink);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: "Cinzel", "Iowan Old Style", serif;
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 2.65rem);
+    letter-spacing: 0.01em;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  .sub {
+    margin: 0;
+    max-width: 46rem;
+    color: var(--ink-muted);
+    font-size: 0.98rem;
+  }
+
+  .caps-note {
+    margin: 0.15rem 0 0;
+    max-width: 46rem;
+    color: var(--ink-faint);
+    font-size: 0.85rem;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+
+  .caps-note strong { color: var(--ink-muted); }
+
+  .quickstats {
+    margin: 0.4rem 0 0;
+    display: flex;
+    gap: 1.75rem;
+    flex-wrap: wrap;
+  }
+
+  .quickstats > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .quickstats dt {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .quickstats dd {
+    margin: 0;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .filters {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+  }
+
+  .filters-label {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin-right: 0.35rem;
+  }
+
+  .chip {
+    font-family: "Public Sans", sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.4rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .chip:hover { border-color: var(--steel); color: var(--ink); }
+
+  .chip.active {
+    background: var(--steel);
+    border-color: var(--steel);
+    color: #FFFFFF;
+  }
+
+  .chip:focus-visible, th button:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 68rem;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--line);
+    padding: 0;
+    text-align: left;
+    white-space: nowrap;
+    z-index: 1;
+  }
+
+  th button {
+    all: unset;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    width: 100%;
+    padding: 0.65rem 0.85rem;
+    cursor: pointer;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  th button:hover { color: var(--ink); background: color-mix(in srgb, var(--steel) 12%, transparent); }
+
+  th[data-numeric] button { justify-content: flex-end; }
+  th:first-child button, th:nth-child(2) button, th:nth-child(3) button { justify-content: flex-start; }
+
+  .caret {
+    font-size: 0.6rem;
+    opacity: 0;
+    transform: translateY(-1px);
+  }
+
+  th[aria-sort="descending"] .caret,
+  th[aria-sort="ascending"] .caret {
+    opacity: 1;
+    color: var(--accent-ink);
+  }
+
+  th[aria-sort="ascending"] .caret { transform: rotate(180deg); }
+
+  th.dim button { color: var(--ink-faint); }
+
+  tbody td {
+    padding: 0.55rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: color-mix(in srgb, var(--steel) 6%, transparent); }
+
+  td.name {
+    font-family: "Cinzel", serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--ink);
+  }
+
+  td.class-cell { color: var(--ink-muted); font-size: 0.88rem; }
+
+  .type-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+  }
+
+  .type-pill::before {
+    content: "";
+    width: 0.4rem;
+    height: 0.4rem;
+    border-radius: 50%;
+  }
+
+  .type-pill[data-type="physical"] { color: var(--steel); border-color: color-mix(in srgb, var(--steel) 45%, var(--line)); }
+  .type-pill[data-type="physical"]::before { background: var(--steel); }
+  .type-pill[data-type="magic"] { color: var(--accent-ink); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+  .type-pill[data-type="magic"]::before { background: var(--accent); }
+
+  td[data-numeric] {
+    text-align: right;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.88rem;
+    color: var(--ink);
+    transition: background 0.2s ease;
+  }
+
+  td.dim {
+    color: var(--ink-faint);
+    font-size: 0.8rem;
+  }
+
+  th.total-head, td.total-cell, th.budget-head, td.budget-cell {
+    border-left: 1px solid var(--line);
+  }
+
+  th.total-head button, th.budget-head button {
+    color: var(--accent-ink);
+  }
+
+  td.total-cell, td.budget-cell {
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  td.cap-over {
+    outline: 2px solid var(--neg);
+    outline-offset: -2px;
+    color: var(--neg) !important;
+    font-weight: 700;
+  }
+
+  .footnote {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--ink-faint);
+    font-size: 0.82rem;
+    flex-wrap: wrap;
+  }
+
+  .dim-swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 0.2rem;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    flex: none;
+  }
+
+  .cap-swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 0.2rem;
+    background: transparent;
+    outline: 2px solid var(--neg);
+    outline-offset: -2px;
+    border: 1px solid var(--line);
+    flex: none;
+  }
+
+  .rank-swatch {
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 0.2rem;
+    border: 1px solid var(--line);
+    flex: none;
+  }
+
+  .rank-swatch[data-rank="1"] { background: var(--pos); }
+  .rank-swatch[data-rank="2"] { background: var(--warn); }
+  .rank-swatch[data-rank="3"] { background: var(--neg); }
+
+  .section-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .section-head h2 {
+    margin: 0 0 0.35rem;
+    font-family: "Cinzel", serif;
+    font-weight: 600;
+    font-size: 1.3rem;
+    color: var(--ink);
+  }
+
+  .section-head p {
+    margin: 0;
+    max-width: 42rem;
+    color: var(--ink-muted);
+    font-size: 0.92rem;
+  }
+
+  .legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+
+  .legend.up { color: var(--pos); }
+  .legend.down { color: var(--neg); }
+
+  .reset-btn {
+    all: unset;
+    font-family: "Public Sans", sans-serif;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-muted);
+    cursor: pointer;
+    flex: none;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .reset-btn:hover { border-color: var(--neg); color: var(--neg); }
+  .reset-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  .th-static {
+    display: flex;
+    align-items: center;
+    padding: 0.65rem 0.85rem;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  th[data-numeric] .th-static { justify-content: flex-end; }
+  th.total-head .th-static, th.budget-head .th-static { color: var(--accent-ink); }
+  th.dim .th-static { color: var(--ink-faint); }
+
+  td.editable-cell { padding: 0; }
+
+  .cell-editor {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.35rem;
+    padding: 0.4rem 0.85rem;
+  }
+
+  .cell-input {
+    all: unset;
+    box-sizing: border-box;
+    width: 3.1rem;
+    text-align: right;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.88rem;
+    color: var(--ink);
+    border-radius: 0.3rem;
+    padding: 0.15rem 0.3rem;
+  }
+
+  .cell-input:hover { background: var(--surface-2); }
+  .cell-input:focus-visible { background: var(--surface-2); outline: 2px solid var(--focus); outline-offset: -1px; }
+
+  .delta {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 0.68rem;
+    font-weight: 600;
+    min-width: 1.5rem;
+  }
+
+  td.diff-up { background: color-mix(in srgb, var(--pos) 16%, transparent); }
+  td.diff-up .delta, td.diff-up .cell-input { color: var(--pos); }
+  td.diff-down { background: color-mix(in srgb, var(--neg) 16%, transparent); }
+  td.diff-down .delta, td.diff-down .cell-input { color: var(--neg); }
+
+  @media (max-width: 640px) {
+    .page { padding: 2rem 1.1rem 2.5rem; }
+    .quickstats { gap: 1.1rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+
+<div class="page">
+  <header class="masthead">
+    <p class="eyebrow">Hollow Crown — Twin Hearth Studios</p>
+    <h1>Muster Roll</h1>
+    <p class="sub">Current balanced roster (Tier 1 point-budget system) — matches <code>output/units.balanced.csv</code>. Click a column to rank by it; a cell's glow marks how high it sits within its own column, brightest at the max. <strong>Total</strong> sums every stat including Mov/Range; <strong>Budget</strong> sums only the capped stats and is what the Tier 1 system actually caps.</p>
+    <p class="caps-note">Tier 1 caps — <strong>HP</strong> ≤ 40 · <strong>ATK+MAG</strong> ≤ 30 · <strong>DEF+RES</strong> ≤ 20 · <strong>SPD</strong> ≤ 20 · <strong>SKL</strong> ≤ 15 · <strong>LCK</strong> ≤ 15 · <strong>Budget</strong> ≤ 100. Mov/Range sit outside the cap by design. A cell or Budget total outlined in red has crossed its cap.</p>
+    <dl class="quickstats">
+      <div><dt>Units</dt><dd>6</dd></div>
+      <div><dt>Cost range</dt><dd>6–8</dd></div>
+      <div><dt>Squad budget</dt><dd>20</dd></div>
+    </dl>
+  </header>
+
+  <div class="filters" role="group" aria-label="Filter by attack type">
+    <span class="filters-label">Attack type</span>
+    <button class="chip active" data-filter="all" type="button">All</button>
+    <button class="chip" data-filter="physical" type="button">Physical</button>
+    <button class="chip" data-filter="magic" type="button">Magic</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="roster">
+      <thead>
+        <tr id="head-row"></tr>
+      </thead>
+      <tbody id="roster-body"></tbody>
+    </table>
+  </div>
+
+  <p class="footnote">
+    <span class="rank-swatch" data-rank="1"></span> Highest in column
+    <span class="rank-swatch" data-rank="2"></span> 2nd
+    <span class="rank-swatch" data-rank="3"></span> 3rd
+    <span class="dim-swatch"></span> Mov/Range unused by the duel simulator
+    <span class="cap-swatch"></span> Over its Tier 1 cap
+  </p>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Workbench</h2>
+        <p>Type new numbers into any stat or Cost. Total and Budget recalculate live,
+          any cell that drifts from the current roster lights up
+          <span class="legend up">▲ green</span> above baseline or
+          <span class="legend down">▼ rust</span> below it with the delta shown next to
+          the field, and any stat or the Budget total that crosses its Tier 1 cap
+          gets a red outline — useful for sanity-checking a proposed tweak before it
+          goes back through the sim.</p>
+      </div>
+      <button class="reset-btn" id="reset-workbench" type="button">Reset to current roster</button>
+    </div>
+    <div class="table-wrap">
+      <table id="workbench">
+        <thead>
+          <tr id="workbench-head-row"></tr>
+        </thead>
+        <tbody id="workbench-body"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  const UNITS = [
+    { id: "halden", name: "Ser Halden", class: "Knight", attack_type: "physical", hp: 24, atk: 27, mag: 0, def: 14, res: 6, spd: 11, skl: 7, lck: 3, mov: 1, range: 1, cost: 8 },
+    { id: "rookwood", name: "Rookwood", class: "Myrmidon", attack_type: "physical", hp: 30, atk: 26, mag: 0, def: 11, res: 9, spd: 12, skl: 7, lck: 3, mov: 2, range: 1, cost: 8 },
+    { id: "brennan", name: "Brennan", class: "Soldier", attack_type: "physical", hp: 28, atk: 23, mag: 0, def: 12, res: 8, spd: 13, skl: 10, lck: 6, mov: 1, range: 1, cost: 6 },
+    { id: "sable", name: "Sable", class: "Archer", attack_type: "physical", hp: 22, atk: 30, mag: 0, def: 4, res: 4, spd: 15, skl: 10, lck: 11, mov: 3, range: 3, cost: 7 },
+    { id: "wisp", name: "Wisp", class: "Cleric", attack_type: "magic", hp: 22, atk: 0, mag: 27, def: 4, res: 15, spd: 12, skl: 10, lck: 6, mov: 2, range: 2, cost: 6 },
+    { id: "pyraxis", name: "Pyraxis", class: "Battlemage", attack_type: "magic", hp: 20, atk: 0, mag: 29, def: 8, res: 8, spd: 10, skl: 11, lck: 5, mov: 2, range: 2, cost: 7 },
+  ];
+
+  const TOTAL_KEYS = ["hp", "atk", "mag", "def", "res", "spd", "skl", "lck", "mov", "range"];
+  const BUDGET_KEYS = ["hp", "atk", "mag", "def", "res", "spd", "skl", "lck"];
+  UNITS.forEach(u => {
+    u.total = TOTAL_KEYS.reduce((sum, k) => sum + u[k], 0);
+    u.budget = BUDGET_KEYS.reduce((sum, k) => sum + u[k], 0);
+  });
+
+  // Tier 1 caps, see GDD.md's Hard Cap Distribution System
+  const SOLO_CAPS = { hp: 40, spd: 20, skl: 15, lck: 15 };
+  const PAIR_CAPS = { atk: ["atk", "mag", 30], mag: ["atk", "mag", 30], def: ["def", "res", 20], res: ["def", "res", 20] };
+  const BUDGET_CAP = 100;
+
+  function isOverCap(key, u) {
+    if (key === "budget") return u.budget > BUDGET_CAP;
+    if (SOLO_CAPS[key] !== undefined) return u[key] > SOLO_CAPS[key];
+    if (PAIR_CAPS[key]) { const [a, b, cap] = PAIR_CAPS[key]; return (u[a] + u[b]) > cap; }
+    return false;
+  }
+
+  const COLUMNS = [
+    { key: "name", label: "Unit", numeric: false },
+    { key: "class", label: "Class", numeric: false },
+    { key: "attack_type", label: "Type", numeric: false },
+    { key: "hp", label: "HP", numeric: true },
+    { key: "atk", label: "Atk", numeric: true },
+    { key: "mag", label: "Mag", numeric: true },
+    { key: "def", label: "Def", numeric: true },
+    { key: "res", label: "Res", numeric: true },
+    { key: "spd", label: "Spd", numeric: true },
+    { key: "skl", label: "Skl", numeric: true },
+    { key: "lck", label: "Lck", numeric: true },
+    { key: "mov", label: "Mov", numeric: true, dim: true },
+    { key: "range", label: "Range", numeric: true, dim: true },
+    { key: "budget", label: "Budget", numeric: true, budget: true },
+    { key: "total", label: "Total", numeric: true, total: true },
+    { key: "cost", label: "Cost", numeric: true },
+  ];
+
+  const headRow = document.getElementById("head-row");
+  const body = document.getElementById("roster-body");
+
+  const sort = { key: null, dir: -1 };
+  let filter = "all";
+
+  const RANK_TIERS = ["--pos-rgb", "--warn-rgb", "--neg-rgb"];
+
+  function rankColor(key, value) {
+    const desc = [...new Set(UNITS.map(u => u[key]))].sort((a, b) => b - a);
+    const rank = desc.indexOf(value);
+    if (rank < 0 || rank > 2) return "transparent";
+    const rgb = getComputedStyle(document.documentElement).getPropertyValue(RANK_TIERS[rank]).trim();
+    return `rgba(${rgb}, 0.3)`;
+  }
+
+  function renderHead() {
+    headRow.innerHTML = "";
+    COLUMNS.forEach(col => {
+      const th = document.createElement("th");
+      if (col.numeric) th.setAttribute("data-numeric", "");
+      if (col.dim) th.classList.add("dim");
+      if (col.total) th.classList.add("total-head");
+      if (col.budget) th.classList.add("budget-head");
+      th.dataset.key = col.key;
+      th.setAttribute("aria-sort", "none");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.innerHTML = `<span>${col.label}</span><span class="caret">▲</span>`;
+      btn.addEventListener("click", () => {
+        if (sort.key === col.key) sort.dir *= -1;
+        else { sort.key = col.key; sort.dir = -1; }
+        render();
+      });
+      th.appendChild(btn);
+      headRow.appendChild(th);
+    });
+  }
+
+  function render() {
+    headRow.querySelectorAll("th").forEach(th => {
+      th.setAttribute("aria-sort", th.dataset.key === sort.key ? (sort.dir === 1 ? "ascending" : "descending") : "none");
+    });
+
+    let rows = filter === "all" ? UNITS.slice() : UNITS.filter(u => u.attack_type === filter);
+
+    if (sort.key) {
+      rows.sort((a, b) => {
+        const av = a[sort.key], bv = b[sort.key];
+        const cmp = typeof av === "number" ? av - bv : String(av).localeCompare(String(bv));
+        return cmp * sort.dir;
+      });
+    }
+
+    body.innerHTML = "";
+    rows.forEach(u => {
+      const tr = document.createElement("tr");
+      COLUMNS.forEach(col => {
+        const td = document.createElement("td");
+        if (col.key === "name") {
+          td.className = "name";
+          td.textContent = u.name;
+        } else if (col.key === "class") {
+          td.className = "class-cell";
+          td.textContent = u.class;
+        } else if (col.key === "attack_type") {
+          td.innerHTML = `<span class="type-pill" data-type="${u.attack_type}">${u.attack_type}</span>`;
+        } else {
+          td.setAttribute("data-numeric", "");
+          if (col.dim) td.classList.add("dim");
+          if (col.total) td.classList.add("total-cell");
+          if (col.budget) td.classList.add("budget-cell");
+          td.textContent = u[col.key];
+          if (!col.dim) td.style.background = rankColor(col.key, u[col.key]);
+          if (isOverCap(col.key, u)) td.classList.add("cap-over");
+        }
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      filter = chip.dataset.filter;
+      render();
+    });
+  });
+
+  renderHead();
+  render();
+
+  // --- Workbench: editable copy, diffed against the current roster ---
+  let draft = JSON.parse(JSON.stringify(UNITS));
+  const workbenchRefs = {};
+  const findBase = id => UNITS.find(u => u.id === id);
+
+  function renderWorkbenchHead() {
+    const row = document.getElementById("workbench-head-row");
+    row.innerHTML = "";
+    COLUMNS.forEach(col => {
+      const th = document.createElement("th");
+      if (col.numeric) th.setAttribute("data-numeric", "");
+      if (col.dim) th.classList.add("dim");
+      if (col.total) th.classList.add("total-head");
+      if (col.budget) th.classList.add("budget-head");
+      th.innerHTML = `<div class="th-static">${col.label}</div>`;
+      row.appendChild(th);
+    });
+  }
+
+  function applyRowDiff(u, base, refs) {
+    COLUMNS.forEach(col => {
+      if (col.key === "name" || col.key === "class" || col.key === "attack_type") return;
+      const cell = col.total ? refs.total : col.budget ? refs.budget : refs.inputs[col.key];
+      if (!cell) return;
+      cell.classList.remove("diff-up", "diff-down", "cap-over");
+      const oldDelta = cell.querySelector(".delta");
+      if (oldDelta) oldDelta.remove();
+      const bv = base[col.key], v = u[col.key];
+      if (v !== bv) {
+        cell.classList.add(v > bv ? "diff-up" : "diff-down");
+        const span = document.createElement("span");
+        span.className = "delta";
+        span.textContent = (v > bv ? "+" : "") + (v - bv);
+        (col.total || col.budget ? cell : cell.querySelector(".cell-editor")).appendChild(span);
+      }
+      if (isOverCap(col.key, u)) cell.classList.add("cap-over");
+    });
+  }
+
+  function handleEdit(id, key, input) {
+    const u = draft.find(d => d.id === id);
+    let val = parseFloat(input.value);
+    if (!Number.isFinite(val)) val = 0;
+    u[key] = val;
+    u.total = TOTAL_KEYS.reduce((sum, k) => sum + u[k], 0);
+    u.budget = BUDGET_KEYS.reduce((sum, k) => sum + u[k], 0);
+    const refs = workbenchRefs[id];
+    refs.total.textContent = u.total;
+    refs.budget.textContent = u.budget;
+    applyRowDiff(u, findBase(id), refs);
+  }
+
+  function renderWorkbenchBody() {
+    const body = document.getElementById("workbench-body");
+    body.innerHTML = "";
+    draft.forEach(u => {
+      const tr = document.createElement("tr");
+      const refs = { inputs: {} };
+      COLUMNS.forEach(col => {
+        const td = document.createElement("td");
+        if (col.key === "name") {
+          td.className = "name";
+          td.textContent = u.name;
+        } else if (col.key === "class") {
+          td.className = "class-cell";
+          td.textContent = u.class;
+        } else if (col.key === "attack_type") {
+          td.innerHTML = `<span class="type-pill" data-type="${u.attack_type}">${u.attack_type}</span>`;
+        } else if (col.total) {
+          td.setAttribute("data-numeric", "");
+          td.classList.add("total-cell");
+          td.textContent = u.total;
+          refs.total = td;
+        } else if (col.budget) {
+          td.setAttribute("data-numeric", "");
+          td.classList.add("budget-cell");
+          td.textContent = u.budget;
+          refs.budget = td;
+        } else {
+          td.setAttribute("data-numeric", "");
+          td.classList.add("editable-cell");
+          if (col.dim) td.classList.add("dim");
+          const wrap = document.createElement("div");
+          wrap.className = "cell-editor";
+          const input = document.createElement("input");
+          input.type = "number";
+          input.className = "cell-input";
+          input.value = u[col.key];
+          input.addEventListener("input", () => handleEdit(u.id, col.key, input));
+          wrap.appendChild(input);
+          td.appendChild(wrap);
+          refs.inputs[col.key] = td;
+        }
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+      workbenchRefs[u.id] = refs;
+      applyRowDiff(u, findBase(u.id), refs);
+    });
+  }
+
+  document.getElementById("reset-workbench").addEventListener("click", () => {
+    draft = JSON.parse(JSON.stringify(UNITS));
+    renderWorkbenchBody();
+  });
+
+  renderWorkbenchHead();
+  renderWorkbenchBody();
+
+  if (window.matchMedia) {
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+  }
+</script>

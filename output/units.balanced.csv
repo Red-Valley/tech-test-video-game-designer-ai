@@ -1,0 +1,7 @@
+id,name,class,attack_type,hp,atk,mag,def,res,spd,skl,lck,mov,range,cost
+halden,Ser Halden,Knight,physical,24,27,0,14,6,11,7,3,1,1,8
+rookwood,Rookwood,Myrmidon,physical,30,26,0,11,9,12,7,3,2,1,8
+brennan,Brennan,Soldier,physical,28,23,0,12,8,13,10,6,1,1,6
+sable,Sable,Archer,physical,22,30,0,4,4,15,10,11,3,3,7
+wisp,Wisp,Cleric,magic,22,0,27,4,15,12,10,6,2,2,6
+pyraxis,Pyraxis,Battlemage,magic,20,0,29,8,8,10,11,5,2,2,7
