@@ -511,6 +511,55 @@ sharpens the strategic focus onto coverage and counter-building decisions.
 
 ---
 
+## Reference Encounter Validation
+
+Beyond 1v1 duel win rates, the balanced roster was tested against the two reference
+encounters provided in `data/encounters.md` using a 20 DP budget per side.
+
+![Encounter A and B simulation widget showing WIN% per unit against reference enemies](../docs/screenshot_encounterA.png)
+*(Screenshot: WIN% de cada unidad contra los enemigos del Encounter A — Gate Wretch y Bog Acolyte)*
+
+### Encounter A — "The Sunken Gate"
+
+**Enemy force:** 3× Gate Wretch (Brigand, physical) + 1× Bog Acolyte (Acolyte, magic)
+
+The Gate Wretches are low-stat physical units. The Bog Acolyte introduces a magic threat
+with MAG 12. Against the balanced roster, the Gate Wretch wins only 6.1% of duels and
+the Bog Acolyte 16.4% — both are clearly outmatched by any player unit.
+
+With 20 DP, the player can field two units (e.g., Halden + Wisp at 17 DP, or Pyraxis +
+Rookwood at 14 DP). Every tested combination defeats the enemy force. No single unit is
+required — multiple viable squads exist. **Economy validated.**
+
+![Encounter B simulation widget showing WIN% per unit against Throne Guard and Crown Magus](../docs/screenshot_encounterB.png)
+*(Screenshot: WIN% de cada unidad contra los enemigos del Encounter B — Throne Guard y Crown Magus)*
+
+### Encounter B — "The Hollow Throne"
+
+**Enemy force:** 2× Throne Guard (Knight, DEF 12, ATK 15) + 1× Crown Magus (Battlemage, MAG 17)
+
+The Throne Guard has DEF 12 — the same armor profile as Halden in our own roster.
+Physical units deal minimum damage (1 per hit) against DEF 12, making them ineffective
+regardless of ATK. The correct response is the same principle documented in GDD Axis 3:
+magic bypasses DEF entirely. Wisp and Pyraxis are the answer to the Throne Guards.
+
+The Crown Magus hits hard with MAG 17. Aldric (RES 7) absorbs magic damage most
+effectively and wins 54% of duels against it.
+
+Optimal squad within 20 DP: **Wisp + Aldric (17 DP)** — Wisp handles the armored
+Knights, Aldric absorbs the Magus. Alternative: **Pyraxis + Aldric (16 DP)** — same
+logic, slightly lower win rate against the Guards. Both squads exist within budget and
+respond to both threats with different unit choices. **Counter-building validated.**
+
+### Conclusion
+
+The same counter-building axes documented in `output/GDD.md` hold in external encounter
+context: physical tanks require magic counters, magic threats require high-RES units.
+The balance is not limited to isolated 1v1 duels — it produces coherent strategic
+decisions when the player faces a mixed enemy force.
+
+---
+
 ## Known Limitations of the Duel Model
 
 The current system is a **balance tool**, not a playable game. Its core limitation is that
