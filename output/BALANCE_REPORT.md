@@ -183,49 +183,6 @@ stats, not by favorable random draws.
 
 ---
 
-## Game Format and Rules
-
-The combat resolution rules remain unchanged from the original specification in `data/combat-rules.md`.
-No formula was modified during the balancing process. The hit rate, damage, crit, and doubling
-mechanics are identical to the reference simulator.
-
-What changed is the **meta-game layer** that sits above individual duels. Hollow Crown is now
-defined as a tournament simulator where both the player and an AI opponent build a squad under
-a shared **30 Deployment Point (DP) budget**, and the match is resolved through a sequence of
-random 1v1 duels using the same combat rules. The last unit standing wins.
-
-This format does not require any changes to the combat system. It extends it with two additions:
-
-**Deployment Point costs.** Each unit carries a DP cost that reflects its validated battlefield
-value. These costs were derived from the WIN%/COST metric produced by the simulator after
-balancing. A unit's DP cost is not arbitrary: it is the number that makes the unit a real
-trade-off rather than a free pickup or a waste of budget.
-
-| Unit | Class | DP Cost |
-|---|---|---|
-| Aldric | Paladin | 10 |
-| Ser Halden | Knight | 7 |
-| Rookwood | Myrmidon | 7 |
-| Brennan | Soldier | 7 |
-| Pyraxis | Battlemage | 7 |
-| Sable | Archer | 6 |
-| Wisp | Cleric | 6 |
-| Vesper | Assassin | 4 |
-
-**Pre-match scouting.** Before locking in their squad, the player sees the full AI team. This
-information layer is what turns squad selection from a blind guess into a strategic decision.
-The player knows what threat they are building against and must answer it within 30 DP.
-
-The balance work documented in this report is what makes that decision meaningful. A roster
-where one unit dominates all others collapses the scouting phase into a single forced answer.
-A balanced roster where every unit is a credible threat ensures that the enemy team composition
-genuinely changes which 4 units the player wants to bring.
-
-The full system design for the tournament format and deployment economy is documented in
-`output/GDD.md`.
-
----
-
 ## Roster Expansion - Vesper and Aldric
 
 After the 6-unit release candidate was validated, two units were added to broaden the
@@ -493,27 +450,62 @@ collapses. The spread is a cost-range artefact, not statistical instability.
 | Auto-includes | 0 | 0 | 0 |
 | Trap picks | 0 | 0 | 0 |
 
----
+### Cost Revision - Final Accepted Configuration
 
-## Known Limitations of the Duel Model
+After reviewing the iteration 7 results, the cost structure was revised as an editorial
+adjustment — no stat changes were made. The goal was to flatten the WIN%/COST curve by
+repricing units to match their simulated battlefield value more precisely.
 
-The 1v1 simulator measures raw stat power and nothing else. The following factors
-are outside its scope and would require extended tooling to validate:
+**Changes from iteration 7 costs:**
 
-**Positioning and movement.** Units with high MOV and ranged attacks (Sable, Wisp,
-Pyraxis) can engage and disengage in ways that a duel cannot capture. A ranged unit
-that never enters physical counterattack range is effectively more durable than its
-DEF stat suggests.
+| Unit | WIN% | Old cost | New cost | Reason |
+|---|---|---|---|---|
+| Ser Halden | 58.0% | 7 | 9 | DEF 12 structural advantage was underpriced at 7 DP |
+| Wisp | 50.2% | 6 | 8 | Strong matchup profile (beats Halden 100%, Brennan 76%) undervalued |
+| Sable | 48.0% | 6 | 7 | Range 2 mobility advantage justified parity with other 7 DP units |
+| Vesper | 49.4% | 4 | 7 | Repositioned from budget specialist to standard roster member |
+| Aldric | 61.1% | 10 | 9 | Slight reduction; 61% WIN% at 10 DP was overpriced relative to value |
 
-**Healing as support.** Wisp's value in real play may be significantly higher than
-her duel win rate implies. A Cleric that restores HP to allies every other turn
-contributes to squad survivability in a way that pure 1v1 metrics cannot measure.
+**Final WIN%/COST results:**
 
-**Squad composition synergies.** The budget system means players choose a team,
-not a single unit. A slow, tanky Halden paired with a fast Rookwood creates a
-different dynamic than either unit alone. The duel model cannot evaluate these
-interaction effects.
+```
+UNIT          WIN%    COST    WIN%/COST
+---------------------------------------
+Vesper        49.4%      7     7.06
+Sable         48.0%      7     6.86
+Aldric        61.1%      9     6.79
+Brennan       45.8%      7     6.54
+Halden        58.0%      9     6.44
+Pyraxis       44.7%      7     6.39
+Wisp          50.2%      8     6.28
+Rookwood      42.9%      7     6.13
 
-**To validate beyond the sim:** the next step would be to extend the simulator
-with a squad-vs-squad mode using the reference encounters in `data/encounters.md`,
-which would expose positioning-dependent advantages and support unit value.
+Spread: 0.93 pt  |  Average: 6.44
+```
+
+WIN%/COST spread: **0.93 pt** — the flattest efficiency curve across all iterations,
+including the original 6-unit final (1.34 pt).
+
+**Design note — Vesper's identity revision.** Raising Vesper to 7 DP removed her original
+framing as a "budget counter pick." The GDD (v0.4.0) redefines her as a speed duelist:
+SPD 16 doubles every opponent; low HP (17) means she wins fast or loses fast. At 7 DP she
+competes directly with Rookwood, Brennan, Sable, and Pyraxis — players choosing her are
+trading durability and consistency for guaranteed doubling against any matchup. This is a
+valid and distinct role that integrates naturally into the roster without requiring a
+specialist framing or a separate budget category.
+
+The consequence: 5-unit squads are no longer possible (minimum 5-unit cost = 35 DP).
+The maximum squad size at 30 DP is 4 units. This narrows the configuration space but
+sharpens the strategic focus onto coverage and counter-building decisions.
+
+**Complete summary across all iterations:**
+
+| Stage | Metric | Value |
+|---|---|---|
+| Original baseline | WIN% spread | 54.7 pt |
+| 6-unit final (iter 6) | WIN% spread | 8.3 pt |
+| 6-unit final (iter 6) | WIN%/COST spread | 1.34 pt |
+| 8-unit expansion (iter 6) | WIN% spread | 31.8 pt |
+| 8-unit rebalance (iter 7) | WIN% spread | 18.2 pt |
+| Cost revision (final) | WIN%/COST spread | **0.93 pt** |
+

@@ -1,7 +1,7 @@
 # GDD: Hollow Crown Deployment Economy
 
 **System:** Deployment Economy and Tournament Format
-**Document Version:** 0.2.0
+**Document Version:** 0.4.0
 **Date:** 2026-08-23
 **Author:** Santiago Lara
 
@@ -14,6 +14,7 @@
 | 0.1.0 | 2026-08-23 | Initial system design | Santiago Lara |
 | 0.2.0 | 2026-08-23 | Expanded to tournament simulator format | Santiago Lara |
 | 0.3.0 | 2026-08-23 | Added Vesper and Aldric, expanded cost range to 4-10 DP | Santiago Lara |
+| 0.4.0 | 2026-08-23 | Revised cost structure to 7-9 DP; redefined Vesper as speed duelist | Santiago Lara |
 
 ---
 
@@ -132,11 +133,11 @@ This is the primary moment of strategic decision-making in the game. The player 
 puzzle: given this specific enemy roster, which combination of my available units gives me the
 best chance within 30 DP?
 
-### Rule 3 - The AI team is generated randomly within the same budget
+### Rule 3 - The AI team is generated randomly
 
-The enemy squad is assembled by the game using the same unit pool and the same 30 DP budget.
-The selection is random, meaning the player faces a different team composition each match. This
-drives replayability and prevents the player from memorizing a single optimal counter-squad.
+The enemy squad is assembled randomly from the same unit pool. The player faces a different
+team composition each match, which drives replayability and prevents memorizing a single
+optimal counter-squad.
 
 ### Rule 4 - Duel order within a match is random
 
@@ -216,45 +217,35 @@ The following sequence repeats once per round.
 
 | Unit | Class | Attack Type | DP Cost | Defining Strength |
 |---|---|---|---|---|
-| Aldric | Paladin | Physical | 10 | High DEF and RES, resistant to both damage types |
-| Ser Halden | Knight | Physical | 7 | High DEF, survives physical hits, immune to low-ATK attackers |
-| Rookwood | Myrmidon | Physical | 7 | Highest SPD, doubles most opponents |
+| Ser Halden | Knight | Physical | 9 | High DEF, survives physical hits, immune to low-ATK attackers |
+| Aldric | Paladin | Physical | 9 | High DEF and RES, resistant to both damage types; premium all-around tank |
+| Wisp | Cleric | Magic | 8 | Range 2, magic attack, exploits high-DEF physical tanks |
+| Rookwood | Myrmidon | Physical | 7 | Highest SPD, doubles most opponents; glass cannon |
 | Brennan | Soldier | Physical | 7 | Durable all-rounder, consistent across matchups |
 | Pyraxis | Battlemage | Magic | 7 | Highest MAG, primary magic damage dealer |
-| Sable | Archer | Physical | 6 | Range 2, mobile physical attacker |
-| Wisp | Cleric | Magic | 6 | Range 2, magic attack, counters physical tanks |
-| Vesper | Assassin | Physical | 4 | Counter pick: beats magic units through high SPD and magic resistance |
+| Sable | Archer | Physical | 7 | Range 2, mobile physical attacker |
+| Vesper | Assassin | Physical | 7 | Fastest unit; doubles every opponent; wins fast or dies fast |
 
 ### Budget Parameters
 
 | Parameter | Value |
 |---|---|
-| Standard DP budget | 30 |
-| Player budget | 30 |
-| Enemy budget | 30 |
-| Unit cost range (current roster) | 4-10 DP |
-| Maximum squad size at 30 DP | 5 units (with Vesper) |
-| Minimum squad that uses 85%+ of budget | 3 units (21-25 DP) |
+| DP budget (both sides) | 30 |
+| Unit cost range (current roster) | 7-9 DP |
+| Maximum squad size at 30 DP | 4 units |
+| Minimum squad size at 85%+ budget usage | 3 units (24-27 DP) |
 
 ### Squad Size Math
 
-| Squad size | Example composition | Total cost | Fits in 30 DP? |
-|---|---|---|---|
-| 2 units | Aldric + any 7 DP | 17-20 DP | Yes |
-| 3 units | Aldric + two 7 DP | 24-27 DP | Yes |
-| 4 units | Any four 6-7 DP | 24-28 DP | Yes |
-| 4 units | Aldric + three 6-7 DP | 28-31 DP | Tight (some over) |
-| 5 units | Two 7 DP + two 6 DP + Vesper | 30 DP | Yes, exactly |
-| 5 units | With Aldric + Vesper | 10+7+7+6+4=34 DP | No |
+The DP system works the same way as Dragon Ball Z Sparking Zero's battle point system: each
+unit has a cost, and the player builds a team within a fixed budget. Spending more DP on a
+single unit means fewer units overall — but each one is stronger. Spreading the budget across
+more units means more resilience against random duel order, but lower per-unit quality.
 
-The expanded cost range (4-10 DP) introduces more squad configuration options than the original
-6-7 DP range. **4 units remains the standard ceiling**, but **5-unit squads are possible** when
-Vesper (4 DP) is included alongside a mid-cost core. The trade-off: a 5-unit squad with Vesper
-gains an extra unit's worth of duel order resilience but must exclude Aldric entirely (too
-expensive to combine with Vesper and fill three other slots).
-
-This mirrors the Dragon Ball Z Sparking Zero tension: fewer premium characters vs more smaller
-characters. Neither configuration is strictly dominant.
+With the current 7-9 DP cost range and a 30 DP budget, the practical squad size is 3 to 4
+units. Neither extreme is dominant: a 3-unit squad with premium picks has higher individual
+power but less margin for bad luck; a 4-unit squad absorbs more variance but must accept
+lower-cost units. The player chooses based on the enemy team they are facing.
 
 ---
 
@@ -270,44 +261,46 @@ against this specific enemy?"
 
 The roster splits between physical attackers (Halden, Rookwood, Brennan, Sable, Vesper, Aldric)
 and magic attackers (Wisp, Pyraxis). A physically heavy enemy squad is most efficiently answered
-by Pyraxis or Wisp, whose MAG bypasses DEF entirely. A magic-heavy enemy is answered by units
-with high RES. Vesper (RES 7) is a 4 DP counter pick specifically designed to win against magic
-units: she beats Pyraxis and Wisp reliably but loses to physical opponents. Seeing the enemy team
-lets the player identify the dominant attack type and bring the appropriate counter coverage.
+by Pyraxis or Wisp, whose MAG bypasses DEF entirely — even Halden's DEF 12 offers no protection
+against magic damage. A magic-heavy enemy is answered by units with high RES. Seeing the enemy
+team lets the player identify the dominant attack type and bring the appropriate counter coverage.
 
 **2. Speed and doubling advantage**
 
-Rookwood (SPD 13) doubles Halden, Brennan, Sable, Wisp, and Pyraxis in the current roster.
-If the enemy team contains Rookwood, a player who does not match or exceed that speed will
-absorb extra hits every duel Rookwood participates in. The player can see this threat coming
-and respond (bring a unit with SPD 8 or higher to deny some of the doubling, or accept the
-risk and compensate with high HP units).
+Rookwood (SPD 13) and Vesper (SPD 16) are the fastest units in the roster and double most
+opponents. If the enemy team contains either, a player who does not match or exceed their speed
+will absorb extra hits every duel they participate in. The player can see this threat coming
+and respond: bring a unit with SPD 8 or higher to deny some of the doubling, or accept the
+risk and compensate with high HP units. Vesper in particular doubles every unit in the roster —
+her low HP (17) means she wins fast or dies fast, rewarding players who can anticipate
+favorable matchup order.
 
-**3. Healing and sustain**
+**3. Magic as the tank counter**
 
-Wisp is the only unit with healing potential (as a support magic unit). An enemy team that
-includes Wisp extends fights and recovers attrition. A player who spots Wisp in the enemy
-lineup can choose to mirror (bring their own Wisp) or out-burst before the healing matters
-(bring Rookwood and Pyraxis for fast kills).
+Halden and Aldric (DEF 12 and DEF 8 respectively) absorb physical damage effectively. Any
+physical unit with ATK ≤ 12 deals minimum damage against Halden. An enemy that stacks physical
+tanks is most efficiently answered by Wisp or Pyraxis — magic damage bypasses DEF entirely and
+resolves against RES, where tanks are comparatively weaker.
 
 **4. Budget allocation and squad size**
 
-Both squads operate at 30 DP. A player who fields 4 units (26-28 DP) has more total HP and
-more units to absorb random duel order variance. A player who fields 3 premium units (21 DP)
-has higher per-unit quality but exposes themselves to bad luck: if the first random duel
-eliminates their best unit, the 3-unit squad is down to 2 against a full 4-unit enemy.
+Both squads operate at 30 DP. A player who fields 4 units (28-30 DP) has more total HP and
+more units to absorb random duel order variance. A player who fields 3 units (24-27 DP) has
+higher per-unit quality but exposes themselves to bad luck: if the first random duel eliminates
+their best unit, the 3-unit squad is down to 2 against a full 4-unit enemy.
 
 ### Example counter-building decisions
 
 | Enemy has | Player response | Reasoning |
 |---|---|---|
-| Pyraxis + Wisp | Halden + Brennan + Sable + Rookwood | High RES on Halden absorbs magic; physical offense bypasses enemy RES |
-| Pyraxis + Wisp | Vesper + two physical | Vesper at 4 DP counters both magic units; budget freed for two more fighters |
+| Pyraxis + Wisp | Halden + Brennan + Sable + Rookwood | Physical offense; Halden's DEF 12 absorbs any magic retaliation |
+| Pyraxis + Wisp | Aldric + Vesper + Pyraxis | Aldric's RES 7 absorbs magic; Vesper's speed punishes slow casters |
 | Rookwood (SPD 13) | Pyraxis + Wisp + Halden + Brennan | Accept Rookwood's doubles; win through magic damage and HP |
-| Halden + Halden equivalent | Pyraxis + Wisp | Magic ignores DEF; physical would barely scratch a 12-DEF tank |
-| All physical squad | Wisp + Pyraxis + high-RES picks | Minimize physical damage received |
-| All physical squad | Aldric + Wisp + Pyraxis | Aldric's high RES and DEF absorbs physical hits; magic units clean up |
-| Enemy has Vesper | Any physical squad | Vesper loses to all physical attackers; ignore her or eliminate early |
+| Halden (DEF 12) | Pyraxis + Wisp | Magic ignores DEF; physical would barely scratch a 12-DEF tank |
+| All physical squad | Wisp + Pyraxis | Magic damage bypasses DEF entirely; even DEF 12 doesn't help against MAG |
+| All physical squad | Aldric + Wisp + Pyraxis | Aldric's RES 7 absorbs physical hits; magic units clean up |
+| Enemy has Vesper | Halden or Aldric | Both tanks absorb Vesper's low ATK and win before she accumulates enough damage |
+| Enemy slow squad (SPD ≤ 8) | Vesper + Rookwood | Both double every unit; enemy takes double hits every round |
 
 ---
 
@@ -332,24 +325,36 @@ eliminate all uncertainty.
 
 ---
 
-## Limitations and Future Work
+## Design Proposals
 
-**The current simulator measures 1v1 duels in isolation, not match sequences.** WIN%/COST
-reflects how a unit performs across all possible matchups averaged together. It does not capture
-sequential match dynamics: a unit that consistently wins its first duel but is vulnerable after
-that might be undervalued by the aggregate stat.
+The deployment economy and combat system documented here function as a validated foundation.
+The balance work confirms that the stat interaction model is robust: units have distinct roles,
+costs reflect battlefield value, and no single option dominates. The following proposals describe
+how that foundation could be extended into a fuller game design.
 
-**Random duel order cannot be fully validated by the current sim.** The simulator assigns
-win rates based on round-robin matchups, not random draw sequences. A future extension of
-`simulate.py` that simulates full match sequences (random draw, elimination, carry-forward)
-would produce more accurate predictions of squad-level outcomes.
+### Proposal — Turn-Based Tactical RPG with Active Abilities
 
-**The expanded roster (8 units, 4-10 DP) introduces wider budget decisions.** The original
-6-unit roster (6-7 DP) limited the trade-off to "which 4 units." With Vesper (4 DP) and
-Aldric (10 DP) added, the player now chooses between a 5-unit squad at moderate cost or a
-3-4 unit squad with a premium pick. This creates closer alignment with the Dragon Ball Z
-Sparking Zero budget model, where the character count itself becomes a strategic variable.
+The most natural evolution of this system is a turn-based tactical RPG where each unit retains
+their base stats but gains a set of active abilities the player controls during combat.
 
-**Enemy team generation is fully random.** A smarter AI that builds counter-squads based on
-the player's previous selections would increase difficulty and force more varied squad choices.
-This is a future system design decision that sits outside the scope of this document.
+In the current system, a duel plays out automatically once two units are paired. The player's
+only decision is squad selection before the match. Adding active abilities gives the player
+meaningful decisions inside each combat round:
+
+- **Basic attack:** the same stat-driven resolution already validated by the simulator.
+- **Special abilities:** unique to each unit, with cooldowns or resource costs. Examples:
+  - Ser Halden — *Shield Wall:* skip attack this turn, reduce all incoming damage by half next hit
+  - Rookwood — *Flurry:* attack three times instead of two, at reduced accuracy
+  - Wisp — *Mend:* restore HP to an allied unit instead of attacking this turn
+  - Pyraxis — *Overload:* next attack deals 1.5× damage but costs extra resource
+  - Vesper — *Shadowstep:* guarantee doubling this turn regardless of SPD gap
+
+This shift changes the nature of the game: outcomes are no longer determined entirely by stats
+and randomness. A player who uses abilities at the right moment can overcome a statistical
+disadvantage. A player who wastes them loses even with a stronger squad. This gives each unit
+more personality and gives the player direct control over combat results — transforming the
+experience from one of pure probability management into genuine tactical decision-making.
+
+The deployment economy transfers directly to this format: squad selection before the match
+remains the strategic layer, and per-turn ability decisions become the tactical layer.
+
