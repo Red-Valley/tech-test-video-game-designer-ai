@@ -261,3 +261,26 @@ Este cambio transforma la naturaleza del juego: los resultados ya no están dete
 
 La economía de despliegue se transfiere directamente a este formato: la selección del escuadrón antes de la partida sigue siendo la capa estratégica, y las decisiones de habilidad por turno se convierten en la capa táctica.
 
+#### Balanceo de habilidades: Ability Balance Verifier
+
+Al existir habilidades especiales con efectos diferentes, la métrica de WIN%/COST usada para balancear estadísticas no es suficiente por sí sola. Cada habilidad debe validarse de forma individual — cómo afecta cada enfrentamiento y cómo modifica el costo de la unidad — antes de considerarse balanceada.
+
+La misma metodología que validó el roster actual se extiende a las habilidades mediante tres pruebas secuenciales:
+
+**Prueba 1 — Delta de WIN% por enfrentamiento**
+
+Simula la unidad contra cada oponente del roster, con y sin la habilidad activa. Calcula el delta de WIN% por enfrentamiento. El rango objetivo es **+10% a +20% de delta promedio**:
+
+- Delta menor al 10% → la habilidad no tiene impacto significativo; no justifica un espacio de diseño
+- Delta mayor al 20% → la habilidad es dominante; reducir su magnitud o aumentar su tiempo de reutilización
+
+**Prueba 2 — Costo ajustado**
+
+Si la habilidad sube el WIN% promedio de la unidad en X puntos, justifica DP adicionales. Usando la calibración actual del sistema (cada DP representa aproximadamente 6-7 puntos de WIN%/COST), un delta de +17% justifica aproximadamente +2 DP. Se verifica que con el costo ajustado, el WIN%/COST de la unidad siga dentro del spread aceptable del roster (< 2.0 pt de rango).
+
+**Prueba 3 — Spread completo del roster**
+
+Ejecuta el simulador completo con todos los costos ajustados. Una habilidad puede pasar las Pruebas 1 y 2 individualmente y aún así romper el roster al desplazar el valor relativo de otras unidades. El objetivo de spread del roster sigue siendo el mismo: < 2.0 pt de spread de WIN%/COST en todas las unidades.
+
+Una habilidad balanceada pasa las tres pruebas simultáneamente. Si alguna falla, ajusta la magnitud o el tiempo de reutilización y repite desde la Prueba 1. Esto hace que el diseño de habilidades sea iterativo de la misma manera que el balance de estadísticas ya lo es — medir, diagnosticar, ajustar, verificar.
+

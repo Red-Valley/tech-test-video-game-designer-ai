@@ -531,3 +531,12 @@ not a tactical RPG. A proposal for how to address both limitations — giving th
 ability decisions inside each duel and a turn-by-turn combat view — is documented in
 `output/GDD.md` under **Design Proposals**.
 
+- **No ability balance validation.** Once special abilities with different effects exist in
+  the system, the WIN%/COST metric used to balance stats is no longer sufficient on its own.
+  Each ability must be validated individually: how it affects each matchup, and how it changes
+  the unit's fair cost. The same iterative methodology extends to abilities through three tests —
+  WIN% delta per matchup (target: +10% to +20% average), adjusted cost verification, and
+  full roster spread check with all costs updated. A balanced ability passes all three
+  simultaneously. This validation pipeline is detailed in `output/GDD.md` under
+  **Balancing Abilities: Ability Balance Verifier**.
+

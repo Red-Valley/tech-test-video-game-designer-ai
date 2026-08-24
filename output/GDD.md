@@ -358,3 +358,36 @@ experience from one of pure probability management into genuine tactical decisio
 The deployment economy transfers directly to this format: squad selection before the match
 remains the strategic layer, and per-turn ability decisions become the tactical layer.
 
+#### Balancing Abilities: Ability Balance Verifier
+
+Once abilities with different effects exist in the system, the WIN%/COST metric used to balance
+stats is no longer sufficient on its own. Each ability must be validated individually — how it
+affects each matchup, and how it changes the unit's cost — before it can be considered balanced.
+
+The same methodology that validated the current roster extends to abilities through three sequential tests:
+
+**Test 1 — WIN% delta per matchup**
+
+Simulate the unit against every opponent in the roster, with and without the ability active.
+Calculate the WIN% delta per matchup. The target range is **+10% to +20% average delta**:
+
+- Delta below 10% → the ability has no meaningful impact; it does not justify a design slot
+- Delta above 20% → the ability is dominant; reduce its magnitude or increase its cooldown
+
+**Test 2 — Adjusted cost**
+
+If the ability raises the unit's average WIN% by X points, it justifies additional DP cost. Using
+the system's current calibration (each DP represents roughly 6–7 WIN%/COST points), a +17% delta
+justifies approximately +2 DP. Verify that with the adjusted cost, the unit's WIN%/COST still
+falls within the roster's acceptable spread (< 2.0 pt range).
+
+**Test 3 — Full roster spread**
+
+Run the complete simulator with all adjusted costs in place. An ability may pass Tests 1 and 2
+individually while still breaking the roster by shifting the relative value of other units.
+The roster spread target remains the same: < 2.0 pt WIN%/COST spread across all units.
+
+A balanced ability passes all three tests simultaneously. If any test fails, adjust the ability's
+magnitude or cooldown and repeat from Test 1. This makes ability design iterative in the same way
+stat balancing already is — measure, diagnose, adjust, verify.
+
