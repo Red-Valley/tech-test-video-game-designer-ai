@@ -509,3 +509,25 @@ sharpens the strategic focus onto coverage and counter-building decisions.
 | 8-unit rebalance (iter 7) | WIN% spread | 18.2 pt |
 | Cost revision (final) | WIN%/COST spread | **0.93 pt** |
 
+---
+
+## Known Limitations of the Duel Model
+
+The current system is a **balance tool**, not a playable game. Its core limitation is that
+the player has no agency during the duel itself and no visibility into how it resolves:
+
+- **No in-duel interaction.** Once the match starts, the outcome is determined entirely by
+  stats and randomness. The player selects a squad before the match and then watches —
+  there are no decisions to make during combat, no abilities to activate, no tactical choices
+  that can change the outcome of a duel in progress.
+
+- **No result visualization.** The simulator reports win rates and final results but does not
+  show how a duel unfolds round by round. The player cannot observe which hits landed, which
+  crits fired, or how close each duel was. The system produces outcomes, not experiences.
+
+These two limitations define the ceiling of what this design can deliver as a game. The
+balance is validated and the deployment economy is sound, but the product is a simulator,
+not a tactical RPG. A proposal for how to address both limitations — giving the player active
+ability decisions inside each duel and a turn-by-turn combat view — is documented in
+`output/GDD.md` under **Design Proposals**.
+
