@@ -7,9 +7,9 @@ of the Hollow Crown unit roster. The goal was to produce a balanced roster where
 unit is an obvious auto-include or a trap pick, while preserving each class identity
 so that stat numbers reinforce the narrative role of every unit.
 
-The balancing process ran six iterations. This report highlights the three most
+The balancing process ran seven iterations. This report highlights the three most
 significant: the original baseline, the near-final state (iteration 5), and the
-final release candidate (iteration 6).
+final release candidate (iteration 7).
 
 ---
 
