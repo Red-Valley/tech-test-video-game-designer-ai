@@ -516,9 +516,6 @@ sharpens the strategic focus onto coverage and counter-building decisions.
 Beyond 1v1 duel win rates, the balanced roster was tested against the two reference
 encounters provided in `data/encounters.md` using a 20 DP budget per side.
 
-![Encounter A and B simulation widget showing WIN% per unit against reference enemies](../docs/screenshot_encounterA.png)
-*(Screenshot: WIN% de cada unidad contra los enemigos del Encounter A — Gate Wretch y Bog Acolyte)*
-
 ### Encounter A — "The Sunken Gate"
 
 **Enemy force:** 3× Gate Wretch (Brigand, physical) + 1× Bog Acolyte (Acolyte, magic)
@@ -531,8 +528,8 @@ With 20 DP, the player can field two units (e.g., Halden + Wisp at 17 DP, or Pyr
 Rookwood at 14 DP). Every tested combination defeats the enemy force. No single unit is
 required — multiple viable squads exist. **Economy validated.**
 
-![Encounter B simulation widget showing WIN% per unit against Throne Guard and Crown Magus](../docs/screenshot_encounterB.png)
-*(Screenshot: WIN% de cada unidad contra los enemigos del Encounter B — Throne Guard y Crown Magus)*
+![Encounter A and B simulation widget showing WIN% per unit against reference enemies](../docs/screenshot_encounterA.png)
+*(Screenshot: WIN% de cada unidad contra los enemigos del Encounter A — Gate Wretch y Bog Acolyte)*
 
 ### Encounter B — "The Hollow Throne"
 
@@ -550,6 +547,9 @@ Optimal squad within 20 DP: **Wisp + Aldric (17 DP)** — Wisp handles the armor
 Knights, Aldric absorbs the Magus. Alternative: **Pyraxis + Aldric (16 DP)** — same
 logic, slightly lower win rate against the Guards. Both squads exist within budget and
 respond to both threats with different unit choices. **Counter-building validated.**
+
+![Encounter B simulation widget showing WIN% per unit against Throne Guard and Crown Magus](../docs/screenshot_encounterB.png)
+*(Screenshot: WIN% de cada unidad contra los enemigos del Encounter B — Throne Guard y Crown Magus)*
 
 ### Conclusion
 
